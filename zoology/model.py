@@ -18,7 +18,7 @@ class TokenEmbeddings(nn.Module):
         word_embed_proj_dim=None,
         learnable: bool = True,
         init_type: str = "default",  # "default", "spherical", "normal"
-        device='cuda',
+        device=None,
         dtype=torch.float32,
     ):
         """
@@ -35,7 +35,7 @@ class TokenEmbeddings(nn.Module):
                 - "default": PyTorch default (uniform)
                 - "spherical": Unit vectors on hypersphere
                 - "normal": Standard normal N(0, 1)
-            device: Device to place embeddings on
+            device: Device to place embeddings on (None: torch's default device, the model's `.to` moves them)
             dtype: Data type for embeddings
         """
         super().__init__()
@@ -117,7 +117,7 @@ class TokenEmbeddings(nn.Module):
         if self.max_position_embeddings > 0:
             if position_ids is None:
                 position_ids = torch.arange(
-                    seqlen, dtype=torch.long, device=self.device
+                    seqlen, dtype=torch.long, device=input_ids.device
                 )
             position_embeddings = self.position_embeddings(position_ids)
             embeddings = embeddings + position_embeddings
